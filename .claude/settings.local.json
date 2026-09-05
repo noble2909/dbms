@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(pip install:*)",
-      "Bash(python app.py)",
-      "Bash(mysql -u root -p\"Anbu&2006\" car_plant_db)"
-    ]
-  }
-}

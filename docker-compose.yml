@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  production-service:
+    build:
+      context: ./production-service
+      dockerfile: Dockerfile
+    container_name: carplant-production-service
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - DEBUG=False
+      - JWT_SECRET_KEY=car-plant-super-secret-jwt-key-2026
+      - JWT_EXPIRATION_HOURS=24
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:5001/health\")'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - carplant-network
+
+  order-alerts-service:
+    build:
+      context: ./order-alerts-service
+      dockerfile: Dockerfile
+    container_name: carplant-order-alerts-service
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - PORT=5002
+      - DEBUG=False
+      - PRODUCTION_SERVICE_URL=http://production-service:5001
+      - JWT_SECRET_KEY=car-plant-super-secret-jwt-key-2026
+      - JWT_EXPIRATION_HOURS=24
+    depends_on:
+      production-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:5002/health\")'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - carplant-network
+
+networks:
+  carplant-network:
+    driver: bridge
